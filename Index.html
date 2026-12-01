@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Traffic Rider - HTML</title>
+<title>Traffic Rider</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   body {
@@ -17,7 +17,6 @@
     align-items: center;
   }
 
-  /* ===== TELAS ===== */
   .screen {
     display: none;
     width: 100%;
@@ -166,7 +165,6 @@
   #score { color: #51cf66; }
   #speed { color: #ffd43b; }
 
-  /* Game Over */
   #game-over {
     position: absolute;
     inset: 0;
@@ -198,7 +196,6 @@
   }
   .btn-row .btn { flex: 1; }
 
-  /* Controles mobile */
   #controls {
     position: absolute;
     bottom: 30px;
@@ -232,7 +229,7 @@
 </head>
 <body>
 
-<!-- ========== TELA DE LOGIN / CADASTRO ========== -->
+<!-- TELA DE LOGIN / CADASTRO -->
 <div id="auth-screen" class="screen active">
   <div class="logo">TRAFFIC RIDER</div>
   <div class="subtitle">Desvie do trânsito. Quebre recordes.</div>
@@ -275,7 +272,7 @@
   </div>
 </div>
 
-<!-- ========== MENU ========== -->
+<!-- MENU -->
 <div id="menu-screen" class="screen">
   <div class="logo">TRAFFIC RIDER</div>
   <div class="player-info">Olá, <strong id="player-name">Jogador</strong></div>
@@ -284,7 +281,7 @@
   <button class="btn" style="max-width:260px;margin-top:12px;background:rgba(255,255,255,0.1)" onclick="logout()">Sair</button>
 </div>
 
-<!-- ========== JOGO ========== -->
+<!-- JOGO -->
 <div id="game-screen" class="screen">
   <canvas id="gameCanvas"></canvas>
 
@@ -309,7 +306,6 @@
 </div>
 
 <script>
-/* ===================== SISTEMA DE USUÁRIOS ===================== */
 const USERS_KEY = 'traffic_rider_users';
 const CURRENT_KEY = 'traffic_rider_current';
 
@@ -452,7 +448,6 @@ function endGame() {
   document.getElementById('game-over').style.display = 'flex';
   document.getElementById('final-score').querySelector('span').textContent = Math.floor(score);
 
-  // Atualiza recorde
   const user = getCurrentUser();
   if (user) {
     const users = getUsers();
@@ -465,7 +460,6 @@ function endGame() {
 
 function spawnObstacle() {
   const lane = Math.floor(Math.random() * LANES);
-  // Evita spawn muito perto do jogador na mesma lane
   const colors = ['#e03131', '#1971c2', '#2f9e44', '#f08c00', '#9c36b5', '#868e96'];
   obstacles.push({
     lane,
@@ -481,7 +475,6 @@ function spawnObstacle() {
 function update(dt) {
   if (!gameRunning) return;
 
-  // Movimento do jogador
   if (keys.left && player.lane > 0) {
     player.lane--;
     keys.left = false;
@@ -491,20 +484,16 @@ function update(dt) {
     keys.right = false;
   }
 
-  // Suaviza movimento horizontal
   const targetX = player.lane * laneWidth + (laneWidth - player.w) / 2;
   player.x += (targetX - player.x) * 0.18;
 
-  // Acelera com o tempo
   baseSpeed += 0.0018 * dt;
   speed = Math.floor(60 + baseSpeed * 18);
   score += (baseSpeed * 0.4) * dt;
 
-  // Estrada
   roadOffset += baseSpeed * 2.2 * dt;
   if (roadOffset > 80) roadOffset -= 80;
 
-  // Obstáculos
   spawnTimer += dt;
   if (spawnTimer > Math.max(0.7, 1.6 - baseSpeed * 0.08)) {
     spawnObstacle();
@@ -515,7 +504,6 @@ function update(dt) {
     const o = obstacles[i];
     o.y += o.speed * dt * 18;
 
-    // Colisão
     if (rectsCollide(player, o)) {
       endGame();
       return;
@@ -538,11 +526,9 @@ function rectsCollide(a, b) {
 }
 
 function drawRoad() {
-  // Asfalto
   ctx.fillStyle = '#2c2c2c';
   ctx.fillRect(0, 0, W, H);
 
-  // Linhas das faixas
   ctx.strokeStyle = '#555';
   ctx.lineWidth = 4;
   for (let i = 1; i < LANES; i++) {
@@ -553,7 +539,6 @@ function drawRoad() {
     ctx.stroke();
   }
 
-  // Linhas tracejadas centrais
   ctx.strokeStyle = '#fff';
   ctx.lineWidth = 3;
   ctx.setLineDash([30, 40]);
@@ -566,31 +551,26 @@ function drawRoad() {
   }
   ctx.setLineDash([]);
 
-  // Bordas
   ctx.fillStyle = '#444';
   ctx.fillRect(0, 0, 8, H);
   ctx.fillRect(W - 8, 0, 8, H);
 }
 
 function drawCar(x, y, w, h, color, isPlayer = false) {
-  // Corpo
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 8);
   ctx.fill();
 
-  // Teto
   ctx.fillStyle = isPlayer ? '#1c7ed6' : '#222';
   ctx.beginPath();
   ctx.roundRect(x + 6, y + 14, w - 12, h * 0.35, 5);
   ctx.fill();
 
-  // Faróis
   ctx.fillStyle = isPlayer ? '#ffec99' : '#ff6b6b';
   ctx.fillRect(x + 5, y + h - 10, 10, 6);
   ctx.fillRect(x + w - 15, y + h - 10, 10, 6);
 
-  // Rodas
   ctx.fillStyle = '#111';
   ctx.fillRect(x - 3, y + 12, 6, 16);
   ctx.fillRect(x + w - 3, y + 12, 6, 16);
@@ -600,19 +580,13 @@ function drawCar(x, y, w, h, color, isPlayer = false) {
 
 function draw() {
   drawRoad();
-
-  // Obstáculos
-  obstacles.forEach(o => {
-    drawCar(o.x, o.y, o.w, o.h, o.color);
-  });
-
-  // Jogador
+  obstacles.forEach(o => drawCar(o.x, o.y, o.w, o.h, o.color));
   drawCar(player.x, player.y, player.w, player.h, '#ff3c3c', true);
 }
 
 function loop(now) {
   if (!gameRunning) return;
-  const dt = Math.min((now - lastTime) / 16.67, 2); // normaliza para ~60fps
+  const dt = Math.min((now - lastTime) / 16.67, 2);
   lastTime = now;
 
   update(dt);
@@ -620,14 +594,12 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-/* Controles teclado */
 window.addEventListener('keydown', e => {
   if (!gameRunning) return;
   if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
 });
 
-/* Controles touch */
 document.getElementById('btn-left').addEventListener('touchstart', e => {
   e.preventDefault();
   keys.left = true;
@@ -637,7 +609,6 @@ document.getElementById('btn-right').addEventListener('touchstart', e => {
   keys.right = true;
 });
 
-/* Inicia na tela de login ou menu se já logado */
 if (getCurrentUser()) {
   goToMenu();
 } else {
